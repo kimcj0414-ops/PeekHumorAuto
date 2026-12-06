@@ -1,87 +1,164 @@
-"""힐끔(@peek_0.0) Threads 유머 글 자동 업로드.
+"""스치듯 어른(@glimpse_0.0) 명언 카드뉴스 자동 업로드 (Threads, 인스타는 연결 후).
 
-queue.json 의 글 중 status 가 approved 인 것을 순서대로,
-하루 2번(점심 12시대·밤 9시대, 한국시간) 무작위 시각에 1개씩 올린다.
+sets/NNN.json 중 status 가 approved 인 세트를 번호 순서대로,
+하루 1번 밤 9시대(한국시간) 무작위 시각에 5장 묶음으로 올린다.
 사용법: python scripts/post.py run | check | now
 """
-import datetime, hashlib, json, os, sys, time, urllib.parse, urllib.request
+import datetime, glob, hashlib, json, os, sys, time, urllib.parse, urllib.request
 
 KST = datetime.timezone(datetime.timedelta(hours=9))
-BASE = "https://graph.threads.net/v1.0"
+TH = "https://graph.threads.net/v1.0"
 TOKEN = os.environ.get("THREADS_TOKEN", "")
-QUEUE = "queue.json"
-SLOTS = [12, 21]  # 한국시간 '시' — 이 시간대 안의 무작위 분에 1개씩
+IG_TOKEN = os.environ.get("IG_TOKEN", "")
+IG_USER = os.environ.get("IG_USER_ID", "")
+IG = "https://graph.facebook.com/v22.0"
+REPO = os.environ.get("GITHUB_REPOSITORY", "kimcj0414-ops/PeekHumorAuto")
+HOUR = 21  # 밤 9시대
 
 
-def call(method, path, params):
-    params = dict(params, access_token=TOKEN)
+def call(method, url, params):
     data = urllib.parse.urlencode(params).encode()
-    url = f"{BASE}/{path}"
-    if method == "GET":
-        req = urllib.request.Request(url + "?" + data.decode())
-    else:
-        req = urllib.request.Request(url, data=data, method="POST")
+    req = urllib.request.Request(url + "?" + data.decode()) if method == "GET" else urllib.request.Request(url, data=data, method="POST")
     try:
-        with urllib.request.urlopen(req, timeout=60) as r:
+        with urllib.request.urlopen(req, timeout=90) as r:
             return json.loads(r.read())
     except urllib.error.HTTPError as e:
-        raise RuntimeError(f"{e.code} {e.read().decode()[:300]}")
+        raise RuntimeError(f"{method} {url.split('?')[0]} -> {e.code}: {e.read().decode()[:300]}")
 
 
-def publish(text):
-    c = call("POST", "me/threads", {"media_type": "TEXT", "text": text[:500]})
-    time.sleep(5)
-    p = call("POST", "me/threads_publish", {"creation_id": c["id"]})
-    info = call("GET", p["id"], {"fields": "permalink"})
-    return {"id": p["id"], "permalink": info.get("permalink", "")}
+def wait_ready(get_status, what, tries=30):
+    for _ in range(tries):
+        st = get_status()
+        if st in ("FINISHED", "PUBLISHED"):
+            return
+        if st in ("ERROR", "EXPIRED"):
+            raise RuntimeError(f"{what} 처리 실패: {st}")
+        time.sleep(5)
+    raise RuntimeError(f"{what} 처리 시간 초과")
 
 
-def load():
-    return json.load(open(QUEUE, encoding="utf-8"))
+def threads_post(urls, text):
+    kids = []
+    for u in urls:
+        kids.append(call("POST", f"{TH}/me/threads", {"media_type": "IMAGE", "image_url": u, "is_carousel_item": "true", "access_token": TOKEN})["id"])
+    for k in kids:
+        wait_ready(lambda k=k: call("GET", f"{TH}/{k}", {"fields": "status", "access_token": TOKEN}).get("status"), "Threads 사진")
+    c = call("POST", f"{TH}/me/threads", {"media_type": "CAROUSEL", "children": ",".join(kids), "text": text[:500], "access_token": TOKEN})
+    wait_ready(lambda: call("GET", f"{TH}/{c['id']}", {"fields": "status", "access_token": TOKEN}).get("status"), "Threads 묶음")
+    pub = call("POST", f"{TH}/me/threads_publish", {"creation_id": c["id"], "access_token": TOKEN})
+    try:
+        link = call("GET", f"{TH}/{pub['id']}", {"fields": "permalink", "access_token": TOKEN}).get("permalink", "")
+    except Exception:
+        link = ""
+    return {"id": pub["id"], "permalink": link}
 
 
-def save(q):
-    json.dump(q, open(QUEUE, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+def threads_retry(urls, text, tries=3):
+    last = None
+    for n in range(tries):
+        try:
+            return threads_post(urls, text)
+        except Exception as e:
+            last = e; print(f"[Threads] {n+1}번째 실패: {str(e)[:200]}"); time.sleep(60)
+    raise last
 
 
-def slot_now(now):
-    """지금이 올릴 시간대이고 그 시간대의 무작위 분이 지났으면 해당 '시'를 돌려준다."""
-    for h in SLOTS:
-        target = int(hashlib.md5(f"{now.date()}-{h}".encode()).hexdigest(), 16) % 56
-        if now.hour == h and now.minute >= target:
-            return h
-        if now.hour == h + 1:  # GitHub 실행이 늦어진 날 따라잡기
-            return h
-    return None
+def ig_post(urls, caption):
+    kids = [call("POST", f"{IG}/{IG_USER}/media", {"image_url": u, "is_carousel_item": "true", "access_token": IG_TOKEN})["id"] for u in urls]
+    for k in kids:
+        wait_ready(lambda k=k: call("GET", f"{IG}/{k}", {"fields": "status_code", "access_token": IG_TOKEN}).get("status_code"), "인스타 사진")
+    c = call("POST", f"{IG}/{IG_USER}/media", {"media_type": "CAROUSEL", "children": ",".join(kids), "caption": caption[:2200], "access_token": IG_TOKEN})
+    wait_ready(lambda: call("GET", f"{IG}/{c['id']}", {"fields": "status_code", "access_token": IG_TOKEN}).get("status_code"), "인스타 묶음")
+    pub = call("POST", f"{IG}/{IG_USER}/media_publish", {"creation_id": c["id"], "access_token": IG_TOKEN})
+    try:
+        link = call("GET", f"{IG}/{pub['id']}", {"fields": "permalink", "access_token": IG_TOKEN}).get("permalink", "")
+    except Exception:
+        link = ""
+    return {"id": pub["id"], "permalink": link}
+
+
+def sets():
+    out = []
+    for f in sorted(glob.glob("sets/*.json")):
+        out.append((f, json.load(open(f, encoding="utf-8"))))
+    return out
+
+
+def urls_for(f, s):
+    d = f[:-5]
+    return [f"https://raw.githubusercontent.com/{REPO}/main/{d}/card_{i}.png" for i in range(1, len(s["cards"]) + 1)]
+
+
+def text_for(s, ig=False):
+    tags = " ".join(s.get("hashtags", [])[:8])
+    if ig:
+        return f"{s.get('caption','')}\n\n{tags}".strip()
+    return s.get("caption", "").strip()  # Threads는 해시태그 대신 글만
+
+
+def publish_set(f, s):
+    pubs = s.setdefault("published", {})
+    urls = urls_for(f, s)
+    errors = []
+    if "threads" not in pubs and TOKEN:
+        try:
+            pubs["threads"] = threads_retry(urls, text_for(s)); pubs["threads"]["at"] = now_s()
+            print("Threads 완료:", pubs["threads"]["permalink"])
+        except Exception as e:
+            errors.append(f"Threads: {e}")
+    if "instagram" not in pubs and IG_TOKEN and IG_USER:
+        try:
+            pubs["instagram"] = ig_post(urls, text_for(s, ig=True)); pubs["instagram"]["at"] = now_s()
+            print("인스타 완료:", pubs["instagram"]["permalink"])
+        except Exception as e:
+            errors.append(f"인스타: {e}")
+    if errors:
+        s["errors"] = errors
+    else:
+        s.pop("errors", None)
+        s["status"] = "published"
+        s["published_at"] = min(v["at"] for v in pubs.values())
+    json.dump(s, open(f, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    return not errors
+
+
+def now_s():
+    return datetime.datetime.now(KST).isoformat(timespec="minutes")
 
 
 def run(force=False):
     now = datetime.datetime.now(KST)
-    q = load()
-    slot = None
+    all_sets = sets()
+    ok = True
+    for f, s in all_sets:  # 한쪽만 올라간 세트는 먼저 마저 올리기
+        if s.get("status") == "approved" and s.get("published"):
+            print("마저 올리기:", f); ok = publish_set(f, s) and ok
     if not force:
-        slot = slot_now(now)
-        if slot is None:
-            print("올릴 시간이 아니에요."); return
-        key = f"{now.date()}-{slot}"
-        if any(p.get("slot") == key for p in q):
-            print("이 시간대에는 이미 올렸어요."); return
-    nxt = next((p for p in q if p.get("status") == "approved"), None)
+        target = int(hashlib.md5(now.date().isoformat().encode()).hexdigest(), 16) % 56
+        if not ((now.hour == HOUR and now.minute >= target) or now.hour == HOUR + 1):
+            print(f"올릴 시간이 아니에요 (오늘 목표 {HOUR}:{target:02d})."); return ok
+        if any(str(s.get("published_at", "")).startswith(now.date().isoformat()) for _, s in all_sets):
+            print("오늘은 이미 올렸어요."); return ok
+    nxt = next(((f, s) for f, s in all_sets if s.get("status") == "approved" and not s.get("published")), None)
     if not nxt:
-        print("승인된 글이 없어요. 새 글을 채워 주세요."); return
-    res = publish(nxt["text"])
-    nxt.update(status="published", published_at=now.isoformat(timespec="minutes"),
-               permalink=res["permalink"], slot=f"{now.date()}-{slot}" if slot else "manual")
-    save(q)
-    left = sum(1 for p in q if p.get("status") == "approved")
-    print(f"올림: {res['permalink']} (남은 승인 글 {left}개)")
+        print("승인된 세트가 없어요."); return ok
+    print("올리는 중:", nxt[0])
+    ok = publish_set(*nxt) and ok
+    left = sum(1 for _, s in sets() if s.get("status") == "approved")
+    print(f"남은 승인 세트 {left}개")
+    return ok
 
 
 def check():
-    me = call("GET", "me", {"fields": "username"})
-    print(f"Threads 연결 OK: @{me.get('username')}")
+    me = call("GET", f"{TH}/me", {"fields": "username,name", "access_token": TOKEN})
+    print(f"Threads 연결 OK: @{me.get('username')} ({me.get('name')})")
+    if IG_TOKEN and IG_USER:
+        print("인스타:", call("GET", f"{IG}/{IG_USER}", {"fields": "username", "access_token": IG_TOKEN}))
+    else:
+        print("인스타: 아직 연결 안 됨")
 
 
 if __name__ == "__main__":
     mode = sys.argv[1] if len(sys.argv) > 1 else "run"
-    {"run": run, "check": check, "now": lambda: run(force=True)}[mode]()
+    r = {"run": run, "check": check, "now": lambda: run(force=True)}[mode]()
+    sys.exit(0 if r in (None, True) else 1)
