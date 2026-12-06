@@ -140,6 +140,8 @@ def run(force=False, override=False):
         if s.get("status") == "approved" and s.get("published"):
             print("마저 올리기:", f); ok = publish_set(f, s) and ok
     if not force:
+        if now.date().toordinal() % 2 == 1:  # 격일: 홀수 날은 팩트의 무게 차례 (2026-12-06 = 스치듯 어른)
+            print("오늘은 팩트의 무게 차례예요 (스치듯 어른은 내일)."); return ok
         target = int(hashlib.md5(now.date().isoformat().encode()).hexdigest(), 16) % 56
         if not ((now.hour == HOUR and now.minute >= target) or now.hour == HOUR + 1):
             print(f"올릴 시간이 아니에요 (오늘 목표 {HOUR}:{target:02d})."); return ok
