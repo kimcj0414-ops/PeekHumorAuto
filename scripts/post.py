@@ -126,7 +126,13 @@ def now_s():
     return datetime.datetime.now(KST).isoformat(timespec="minutes")
 
 
-def run(force=False):
+def recent_post(all_sets, hours=12):
+    """마지막 게시가 hours시간 안이면 True (같은 세트가 겹쳐 올라가는 사고 방지)."""
+    last = [datetime.datetime.fromisoformat(s["published_at"]) for _, s in all_sets if s.get("published_at")]
+    return bool(last) and datetime.datetime.now(KST) - max(last) < datetime.timedelta(hours=hours)
+
+
+def run(force=False, override=False):
     now = datetime.datetime.now(KST)
     all_sets = sets()
     ok = True
@@ -139,6 +145,8 @@ def run(force=False):
             print(f"올릴 시간이 아니에요 (오늘 목표 {HOUR}:{target:02d})."); return ok
         if any(str(s.get("published_at", "")).startswith(now.date().isoformat()) for _, s in all_sets):
             print("오늘은 이미 올렸어요."); return ok
+    if force and not override and recent_post(all_sets):
+        print("최근 12시간 안에 이미 올렸어요. 그래도 올리려면 mode=force 로 실행하세요."); return ok
     nxt = next(((f, s) for f, s in all_sets if s.get("status") == "approved" and not s.get("published")), None)
     if not nxt:
         print("승인된 세트가 없어요."); return ok
@@ -160,5 +168,6 @@ def check():
 
 if __name__ == "__main__":
     mode = sys.argv[1] if len(sys.argv) > 1 else "run"
-    r = {"run": run, "check": check, "now": lambda: run(force=True)}[mode]()
+    r = {"run": run, "check": check, "now": lambda: run(force=True),
+         "force": lambda: run(force=True, override=True)}[mode]()
     sys.exit(0 if r in (None, True) else 1)

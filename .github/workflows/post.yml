@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "check(연결 확인) / now(지금 1세트 올리기) / run"
+        description: "check(연결 확인) / now(지금 1세트 올리기, 12시간 안에 올렸으면 건너뜀) / force(그래도 올리기) / run"
         default: check
 
 permissions:
