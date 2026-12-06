@@ -79,7 +79,20 @@
   "#통찰",
   "#사람사이"
  ],
- "status": "approved",
+ "status": "published",
  "by": "gemini (gemini-flash-lite-latest)",
- "palette": "amber"
+ "palette": "amber",
+ "published": {
+  "threads": {
+   "id": "18197136208398871",
+   "permalink": "https://www.threads.com/@glimpse_0.0/post/DgmLPoUDtyb",
+   "at": "2026-12-06T15:08+09:00"
+  },
+  "instagram": {
+   "id": "17969073828249341",
+   "permalink": "https://www.instagram.com/p/DgmLThDjJsh/",
+   "at": "2026-12-06T15:09+09:00"
+  }
+ },
+ "published_at": "2026-12-06T15:08+09:00"
 }
