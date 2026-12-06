@@ -94,6 +94,8 @@ def ok(s):
 def main():
     n = next((int(a) for a in sys.argv[1:] if a.isdigit()), 3)
     base = open("prompts/quote_prompt.md", encoding="utf-8").read()
+    if os.path.exists("prompts/emotion_rule.md"):  # 감정 방향 (사용자 지시)
+        base += "\n" + open("prompts/emotion_rule.md", encoding="utf-8").read()
     old = [json.load(open(f, encoding="utf-8")) for f in sorted(glob.glob("sets/*.json"))]
     used = "\n".join(f"- {o.get('title')} ({o.get('theme')})" for o in old) or "(없음)"
     sets, model = ask(base + OUTPUT_RULE.format(n=n, used=used, scenes=", ".join(f"{k}({v})" for k, v in SCENE_KO.items())))
