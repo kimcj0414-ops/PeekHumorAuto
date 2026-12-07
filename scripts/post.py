@@ -143,7 +143,8 @@ def run(force=False, override=False):
         if now.date().toordinal() % 2 == 1:  # 격일: 홀수 날은 팩트의 무게 차례 (2026-12-06 = 스치듯 어른)
             print("오늘은 팩트의 무게 차례예요 (스치듯 어른은 내일)."); return ok
         target = int(hashlib.md5(now.date().isoformat().encode()).hexdigest(), 16) % 56
-        if not ((now.hour == HOUR and now.minute >= target) or now.hour == HOUR + 1):
+        # GitHub 예약 실행이 몇 시간씩 늦거나 빠져서(2026-12) 자정 전까지 따라잡는다
+        if not ((now.hour == HOUR and now.minute >= target) or HOUR < now.hour <= 23):
             print(f"올릴 시간이 아니에요 (오늘 목표 {HOUR}:{target:02d})."); return ok
         if any(str(s.get("published_at", "")).startswith(now.date().isoformat()) for _, s in all_sets):
             print("오늘은 이미 올렸어요."); return ok
