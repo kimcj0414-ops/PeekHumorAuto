@@ -2,8 +2,7 @@ name: 스치듯 어른 자동 업로드 (격일)
 
 on:
   schedule:
-    - cron: "*/10 12 * * *"   # 한국시간 밤 9시대
-    - cron: "15,45 13 * * *"  # 10시대 따라잡기
+    - cron: "12,42 * * * *"   # 30분마다 확인 (정각 피함). 올리는 시각 판단은 post.py (짝수 날 21시대~자정)
   workflow_dispatch:
     inputs:
       mode:
