@@ -1,0 +1,40 @@
+name: 스치듯 어른 자동 업로드 (격일)
+
+on:
+  schedule:
+    - cron: "*/10 12 * * *"   # 한국시간 밤 9시대
+    - cron: "15,45 13 * * *"  # 10시대 따라잡기
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "check(연결 확인) / now(지금 1세트 올리기, 12시간 안에 올렸으면 건너뜀) / force(그래도 올리기) / run"
+        default: check
+
+permissions:
+  contents: write
+
+concurrency:
+  group: peek-upload
+  cancel-in-progress: false
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 할 일 실행
+        env:
+          THREADS_TOKEN: ${{ secrets.THREADS_TOKEN }}
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+        run: python scripts/post.py "${{ github.event.inputs.mode || 'run' }}"
+      - name: 결과 저장
+        if: always()
+        run: |
+          git config user.name "peek-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add sets
+          if ! git diff --cached --quiet; then
+            git commit -m "업로드 기록 ($(TZ=Asia/Seoul date '+%m-%d %H:%M'))"
+            for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done
+          fi
