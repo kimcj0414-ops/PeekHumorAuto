@@ -76,7 +76,20 @@
   "#명언카드",
   "#삶의의미"
  ],
- "status": "approved",
+ "status": "published",
  "by": "gemini (gemini-flash-lite-latest)",
- "palette": "moon"
+ "palette": "moon",
+ "published": {
+  "threads": {
+   "id": "18040064162910235",
+   "permalink": "https://www.threads.com/@glimpse_0.0/post/DgxJTd0oGdc",
+   "at": "2026-12-10T21:23+09:00"
+  },
+  "instagram": {
+   "id": "18289223152290304",
+   "permalink": "https://www.instagram.com/p/DgxJXhmFxv7/",
+   "at": "2026-12-10T21:24+09:00"
+  }
+ },
+ "published_at": "2026-12-10T21:23+09:00"
 }
