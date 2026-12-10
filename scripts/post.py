@@ -145,7 +145,16 @@ def run(force=False, override=False):
         target = int(hashlib.md5(now.date().isoformat().encode()).hexdigest(), 16) % 56
         # GitHub 예약 실행이 몇 시간씩 늦거나 빠져서(2026-12) 자정 전까지 따라잡는다
         if not ((now.hour == HOUR and now.minute >= target) or HOUR < now.hour <= 23):
-            print(f"올릴 시간이 아니에요 (오늘 목표 {HOUR}:{target:02d})."); return ok
+            # GitHub 예약 실행은 하루 몇 번만, 아무 때나 깨어난다(2026-12). 목표까지 5시간 40분 안이면 기다렸다가 올린다.
+            import time
+            tgt = now.replace(hour=HOUR, minute=target, second=0, microsecond=0)
+            wait = (tgt - now).total_seconds()
+            if 0 < wait <= 5 * 3600 + 40 * 60:
+                print(f"목표 시각 {HOUR}:{target:02d}까지 {int(wait // 60)}분 기다렸다가 올려요."); sys.stdout.flush()
+                time.sleep(wait + 5)
+                now = datetime.datetime.now(KST)
+            else:
+                print(f"올릴 시간이 아니에요 (오늘 목표 {HOUR}:{target:02d})."); return ok
         if any(str(s.get("published_at", "")).startswith(now.date().isoformat()) for _, s in all_sets):
             print("오늘은 이미 올렸어요."); return ok
     if force and not override and recent_post(all_sets):
