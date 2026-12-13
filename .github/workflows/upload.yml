@@ -22,11 +22,19 @@ jobs:
     timeout-minutes: 355   # 목표 시각까지 기다리는 실행이 있어서 (최대 5시간 40분)
     steps:
       - uses: actions/checkout@v4
+      - name: 비공개 보관소 받기 (올리기 전 글)
+        if: github.event.inputs.mode != 'check'
+        uses: actions/checkout@v4
+        with:
+          repository: kimcj0414-ops/content-vault
+          token: ${{ secrets.GH_PAT }}
+          path: vault
       - name: 할 일 실행
         env:
           THREADS_TOKEN: ${{ secrets.THREADS_TOKEN }}
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          BOT_NAME: peek-bot
         run: python scripts/post.py "${{ github.event.inputs.mode || 'run' }}"
       - name: 결과 저장
         if: always()

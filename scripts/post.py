@@ -159,6 +159,10 @@ def run(force=False, override=False):
             print("오늘은 이미 올렸어요."); return ok
     if force and not override and recent_post(all_sets):
         print("최근 12시간 안에 이미 올렸어요. 그래도 올리려면 mode=force 로 실행하세요."); return ok
+    if not any(s.get("status") == "approved" and not s.get("published") for _, s in all_sets):
+        import vault  # 올릴 시각이 됐을 때만 비공개 보관소에서 한 세트를 가져온다 (2026-12)
+        if vault.bring_peek():
+            all_sets = sets()
     nxt = next(((f, s) for f, s in all_sets if s.get("status") == "approved" and not s.get("published")), None)
     if not nxt:
         print("승인된 세트가 없어요."); return ok
