@@ -21,7 +21,7 @@ jobs:
     timeout-minutes: 350
     env:
       GH_TOKEN: ${{ github.token }}
-      EVENTS: "21:00=upload.yml:run"
+      EVENTS: "17:12=upload.yml:run"
     steps:
       - name: 이미 다른 시계가 돌고 있으면 끝내기
         id: alive

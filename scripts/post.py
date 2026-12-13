@@ -13,7 +13,7 @@ IG_TOKEN = os.environ.get("IG_TOKEN", "")
 IG_USER = os.environ.get("IG_USER_ID", "")
 IG = "https://graph.facebook.com/v22.0"
 REPO = os.environ.get("GITHUB_REPOSITORY", "kimcj0414-ops/PeekHumorAuto")
-HOUR = 21  # 밤 9시대
+HOUR, MINUTE = 17, 12  # 매번 같은 시각 (2026-12-13 사용자 지정: 오후 5시 12분)
 
 
 def call(method, url, params):
@@ -142,7 +142,7 @@ def run(force=False, override=False):
     if not force:
         if now.date().toordinal() % 2 == 1:  # 격일: 홀수 날은 팩트의 무게 차례 (2026-12-06 = 스치듯 어른)
             print("오늘은 팩트의 무게 차례예요 (스치듯 어른은 내일)."); return ok
-        target = int(hashlib.md5(now.date().isoformat().encode()).hexdigest(), 16) % 56
+        target = MINUTE
         # GitHub 예약 실행이 몇 시간씩 늦거나 빠져서(2026-12) 자정 전까지 따라잡는다
         if not ((now.hour == HOUR and now.minute >= target) or HOUR < now.hour <= 23):
             # GitHub 예약 실행은 하루 몇 번만, 아무 때나 깨어난다(2026-12). 목표까지 5시간 40분 안이면 기다렸다가 올린다.
