@@ -71,6 +71,19 @@
   "#철학적단상"
  ],
  "palette": "mist",
- "status": "approved",
- "by": "gemini (gemini-flash-latest)"
+ "status": "published",
+ "by": "gemini (gemini-flash-latest)",
+ "published": {
+  "threads": {
+   "id": "17921748648519114",
+   "permalink": "https://www.threads.com/@glimpse_0.0/post/Dg6_zwOkdU7",
+   "at": "2026-12-14T17:12+09:00"
+  },
+  "instagram": {
+   "id": "18146087896618629",
+   "permalink": "https://www.instagram.com/p/Dg6_3del1TA/",
+   "at": "2026-12-14T17:13+09:00"
+  }
+ },
+ "published_at": "2026-12-14T17:12+09:00"
 }
