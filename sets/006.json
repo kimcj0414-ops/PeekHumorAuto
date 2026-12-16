@@ -71,6 +71,19 @@
   "#담담한기록"
  ],
  "palette": "gold",
- "status": "approved",
- "by": "gemini (gemini-flash-latest)"
+ "status": "published",
+ "by": "gemini (gemini-flash-latest)",
+ "published": {
+  "threads": {
+   "id": "17984942610153878",
+   "permalink": "https://www.threads.com/@glimpse_0.0/post/DhAJZp7lr1z",
+   "at": "2026-12-16T17:13+09:00"
+  },
+  "instagram": {
+   "id": "18138275737839643",
+   "permalink": "https://www.instagram.com/p/DhAJdyzAMcJ/",
+   "at": "2026-12-16T17:13+09:00"
+  }
+ },
+ "published_at": "2026-12-16T17:13+09:00"
 }
