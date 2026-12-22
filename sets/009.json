@@ -72,6 +72,19 @@
   "#담담한사유"
  ],
  "palette": "rose",
- "status": "approved",
- "by": "gemini (gemini-flash-latest)"
+ "status": "published",
+ "by": "gemini (gemini-flash-latest)",
+ "published": {
+  "threads": {
+   "id": "18110185562529268",
+   "permalink": "https://www.threads.com/@glimpse_0.0/post/DhPmKOGldSD",
+   "at": "2026-12-22T17:12+09:00"
+  },
+  "instagram": {
+   "id": "18364129099222972",
+   "permalink": "https://www.instagram.com/p/DhPmOVDGmDL/",
+   "at": "2026-12-22T17:13+09:00"
+  }
+ },
+ "published_at": "2026-12-22T17:12+09:00"
 }
