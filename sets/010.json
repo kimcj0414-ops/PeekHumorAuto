@@ -73,6 +73,19 @@
   "#냉정한시선"
  ],
  "palette": "mist",
- "status": "approved",
- "by": "gemini (gemini-flash-latest)"
+ "status": "published",
+ "by": "gemini (gemini-flash-latest)",
+ "published": {
+  "threads": {
+   "id": "17918121639665255",
+   "permalink": "https://www.threads.com/@glimpse_0.0/post/DhUvwNHFrkL",
+   "at": "2026-12-24T17:12+09:00"
+  },
+  "instagram": {
+   "id": "18045084701903034",
+   "permalink": "https://www.instagram.com/p/DhUv0tYDN28/",
+   "at": "2026-12-24T17:13+09:00"
+  }
+ },
+ "published_at": "2026-12-24T17:12+09:00"
 }
