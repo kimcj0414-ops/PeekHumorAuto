@@ -72,6 +72,19 @@
   "#철학적성찰"
  ],
  "palette": "gold",
- "status": "approved",
- "by": "gemini (gemini-flash-latest)"
+ "status": "published",
+ "by": "gemini (gemini-flash-latest)",
+ "published": {
+  "threads": {
+   "id": "18145608877729226",
+   "permalink": "https://www.threads.com/@glimpse_0.0/post/DhZ5WCylaSe",
+   "at": "2026-12-26T17:12+09:00"
+  },
+  "instagram": {
+   "id": "18114339923201670",
+   "permalink": "https://www.instagram.com/p/DhZ5axBkSu9/",
+   "at": "2026-12-26T17:13+09:00"
+  }
+ },
+ "published_at": "2026-12-26T17:12+09:00"
 }
